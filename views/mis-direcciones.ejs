@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGM Steel - Mis Direcciones</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/perfil.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <!-- Main Content -->
+    <div class="perfil-container">
+        <!-- Sidebar -->
+        <aside class="perfil-sidebar">
+            <div class="user-info-sidebar">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h3><%= user.nombre %> <%= user.apellido %></h3>
+                <p><%= user.email %></p>
+            </div>
+            <nav class="perfil-nav">
+                <a href="/perfil">
+                    <i class="fas fa-user-circle"></i> Mi Perfil
+                </a>
+                <a href="/mis-pedidos">
+                    <i class="fas fa-shopping-bag"></i> Mis Pedidos
+                </a>
+                <a href="/mis-direcciones" class="active">
+                    <i class="fas fa-map-marker-alt"></i> Mis Direcciones
+                </a>
+                <a href="/logout" class="logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Section -->
+        <main class="perfil-main">
+            <div class="perfil-header">
+                <h1><i class="fas fa-map-marker-alt"></i> Mis Direcciones</h1>
+            </div>
+
+            <!-- Mensajes -->
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <%= success %>
+                </div>
+            <% } %>
+
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <!-- Botón Nueva Dirección -->
+            <div class="direcciones-header">
+                <button class="btn-primary" id="btn-nueva-direccion">
+                    <i class="fas fa-plus"></i> Agregar Nueva Dirección
+                </button>
+            </div>
+
+            <!-- Grid de Direcciones -->
+            <div class="direcciones-grid">
+                <% if (direcciones.length === 0) { %>
+                    <div class="no-direcciones">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <h3>No tienes direcciones guardadas</h3>
+                        <p>Agrega una dirección de entrega para facilitar tus compras</p>
+                    </div>
+                <% } else { %>
+                    <% direcciones.forEach(function(direccion) { %>
+                        <div class="direccion-card <%= direccion.predeterminada ? 'predeterminada' : '' %>">
+                            <% if (direccion.predeterminada) { %>
+                                <span class="badge-predeterminada">
+                                    <i class="fas fa-star"></i> Predeterminada
+                                </span>
+                            <% } %>
+                            
+                            <div class="direccion-info">
+                                <h3><i class="fas fa-user"></i> <%= direccion.nombre_completo %></h3>
+                                <p class="telefono"><i class="fas fa-phone"></i> <%= direccion.telefono %></p>
+                                <p class="ubicacion">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <%= direccion.direccion_linea1 %>
+                                    <% if (direccion.direccion_linea2) { %>
+                                        , <%= direccion.direccion_linea2 %>
+                                    <% } %>
+                                </p>
+                                <p class="lugar">
+                                    <%= direccion.municipio %>, <%= direccion.departamento %>
+                                    <% if (direccion.codigo_postal) { %>
+                                        - <%= direccion.codigo_postal %>
+                                    <% } %>
+                                </p>
+                                <% if (direccion.referencias) { %>
+                                    <p class="referencias">
+                                        <i class="fas fa-info-circle"></i>
+                                        <strong>Referencias:</strong> <%= direccion.referencias %>
+                                    </p>
+                                <% } %>
+                            </div>
+
+                            <div class="direccion-actions">
+                                <button class="btn-edit" data-id="<%= direccion.id_direccion %>" title="Editar">
+                                    <i class="fas fa-edit"></i> Editar
+                                </button>
+                                <% if (!direccion.predeterminada) { %>
+                                    <form action="/direcciones/predeterminada/<%= direccion.id_direccion %>" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn-star" title="Establecer como predeterminada">
+                                            <i class="far fa-star"></i> Predeterminada
+                                        </button>
+                                    </form>
+                                <% } %>
+                                <form action="/direcciones/eliminar/<%= direccion.id_direccion %>" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn-delete" onclick="return confirm('¿Estás seguro de eliminar esta dirección?')" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Nueva/Editar Dirección -->
+    <div id="modal-direccion" class="modal">
+        <div class="modal-content modal-direccion">
+            <div class="modal-header">
+                <h2 id="modal-title">Nueva Dirección</h2>
+                <button type="button" class="btn-close-modal" onclick="cerrarModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form action="/direcciones/agregar" method="POST" id="form-direccion">
+                <input type="hidden" name="id_direccion" id="id_direccion">
+                
+                <div class="form-grid">
+                    <!-- Nombre Completo -->
+                    <div class="form-group">
+                        <label for="nombre_completo">Nombre Completo *</label>
+                        <input type="text" id="nombre_completo" name="nombre_completo" placeholder="Juan Pérez García" required>
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="form-group">
+                        <label for="telefono">Teléfono *</label>
+                        <input type="tel" id="telefono" name="telefono" placeholder="5555-5555" required>
+                    </div>
+
+                    <!-- Departamento -->
+                    <div class="form-group">
+                        <label for="departamento">Departamento *</label>
+                        <select id="departamento" name="departamento" required>
+                            <option value="">Selecciona un departamento</option>
+                            <option value="Guatemala">Guatemala</option>
+                            <option value="Alta Verapaz">Alta Verapaz</option>
+                            <option value="Baja Verapaz">Baja Verapaz</option>
+                            <option value="Chimaltenango">Chimaltenango</option>
+                            <option value="Chiquimula">Chiquimula</option>
+                            <option value="El Progreso">El Progreso</option>
+                            <option value="Escuintla">Escuintla</option>
+                            <option value="Huehuetenango">Huehuetenango</option>
+                            <option value="Izabal">Izabal</option>
+                            <option value="Jalapa">Jalapa</option>
+                            <option value="Jutiapa">Jutiapa</option>
+                            <option value="Petén">Petén</option>
+                            <option value="Quetzaltenango">Quetzaltenango</option>
+                            <option value="Quiché">Quiché</option>
+                            <option value="Retalhuleu">Retalhuleu</option>
+                            <option value="Sacatepéquez">Sacatepéquez</option>
+                            <option value="San Marcos">San Marcos</option>
+                            <option value="Santa Rosa">Santa Rosa</option>
+                            <option value="Sololá">Sololá</option>
+                            <option value="Suchitepéquez">Suchitepéquez</option>
+                            <option value="Totonicapán">Totonicapán</option>
+                            <option value="Zacapa">Zacapa</option>
+                        </select>
+                    </div>
+
+                    <!-- Municipio -->
+                    <div class="form-group">
+                        <label for="municipio">Municipio *</label>
+                        <input type="text" id="municipio" name="municipio" placeholder="Guatemala" required>
+                    </div>
+
+                    <!-- Dirección Línea 1 -->
+                    <div class="form-group full-width">
+                        <label for="direccion_linea1">Dirección Línea 1 *</label>
+                        <input type="text" id="direccion_linea1" name="direccion_linea1" placeholder="Calle, Avenida, No. de Casa" required>
+                    </div>
+
+                    <!-- Dirección Línea 2 -->
+                    <div class="form-group full-width">
+                        <label for="direccion_linea2">Dirección Línea 2 (Opcional)</label>
+                        <input type="text" id="direccion_linea2" name="direccion_linea2" placeholder="Apartamento, Suite, Edificio">
+                    </div>
+
+                    <!-- Código Postal -->
+                    <div class="form-group">
+                        <label for="codigo_postal">Código Postal (Opcional)</label>
+                        <input type="text" id="codigo_postal" name="codigo_postal" placeholder="01001">
+                    </div>
+
+                    <!-- Predeterminada -->
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="predeterminada" name="predeterminada" value="true">
+                            <span>Establecer como predeterminada</span>
+                        </label>
+                    </div>
+
+                    <!-- Referencias -->
+                    <div class="form-group full-width">
+                        <label for="referencias">Referencias (Opcional)</label>
+                        <textarea id="referencias" name="referencias" rows="3" placeholder="Puntos de referencia para facilitar la entrega"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Guardar Dirección
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 MGM Steel - Joyería de Acero. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/js/direcciones.js"></script>
+</body>
+</html>

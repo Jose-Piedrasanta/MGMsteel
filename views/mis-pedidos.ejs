@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGM Steel - Mis Pedidos</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/perfil.css">
+    <link rel="stylesheet" href="/css/pedidos.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <div class="perfil-container">
+        <aside class="perfil-sidebar">
+            <div class="user-info-sidebar">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h3><%= user.nombre %> <%= user.apellido %></h3>
+                <p><%= user.email %></p>
+            </div>
+            <nav class="perfil-nav">
+                <a href="/perfil">
+                    <i class="fas fa-user-circle"></i> Mi Perfil
+                </a>
+                <a href="/mis-pedidos" class="active">
+                    <i class="fas fa-shopping-bag"></i> Mis Pedidos
+                </a>
+                <a href="/mis-direcciones">
+                    <i class="fas fa-map-marker-alt"></i> Mis Direcciones
+                </a>
+                <a href="/logout" class="logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </nav>
+        </aside>
+
+        <main class="perfil-main">
+            <div class="perfil-header">
+                <h1><i class="fas fa-shopping-bag"></i> Mis Pedidos</h1>
+            </div>
+
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <%= success %>
+                </div>
+            <% } %>
+
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <div class="pedidos-list">
+                <% if (pedidos.length === 0) { %>
+                    <div class="no-pedidos">
+                        <i class="fas fa-box-open"></i>
+                        <h3>Aún no has realizado ningún pedido</h3>
+                        <p>Explora nuestros productos y empieza a comprar.</p>
+                        <a href="/catalogo" class="btn-primary"><i class="fas fa-store"></i> Ir a la Tienda</a>
+                    </div>
+                <% } else { %>
+                    <div class="table-responsive">
+                        <table class="pedidos-table">
+                            <thead>
+                                <tr>
+                                    <th># Pedido</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% pedidos.forEach(function(pedido) { %>
+                                    <tr class="pedido-row" data-pedido-id="<%= pedido.id_pedido %>">
+                                        <td data-label="# Pedido">**#<%= pedido.id_pedido %>**</td>
+                                        <td data-label="Fecha"><%= new Date(pedido.fecha_pedido).toLocaleDateString('es-ES') %></td>
+                                        <td data-label="Total">Q. <%= pedido.total.toFixed(2) %></td>
+                                        <td data-label="Estado">
+                                            <span class="badge status-<%= pedido.estado.toLowerCase().replace(/\s/g, '-') %>">
+                                                <%= pedido.estado %>
+                                            </span>
+                                        </td>
+                                        <td data-label="Acciones">
+                                            <button class="btn-secondary btn-detalle" data-id="<%= pedido.id_pedido %>">
+                                                <i class="fas fa-eye"></i> Ver Detalle
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="modal-detalle-pedido" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 id="modal-title-pedido">Detalle del Pedido #</h2>
+                <button type="button" class="btn-close-modal" onclick="cerrarModalDetalle()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="pedido-detalle-contenido">
+                <p>Cargando detalle...</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="cerrarModalDetalle()">
+                    <i class="fas fa-check"></i> Cerrar
+                </button>
+                <button type="button" class="btn-primary" id="btn-reordenar" style="display:none;">
+                    <i class="fas fa-redo"></i> Reordenar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 MGM Steel - Joyería de Acero. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/js/pedidos.js"></script>
+</body>
+</html>

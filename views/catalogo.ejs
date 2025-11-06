@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGMsteel - Catálogo</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/catalogo.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Banner Hero -->
+            <div class="hero-banner">
+                <h1>Catálogo de Joyería</h1>
+                <p>Descubre nuestra exclusiva colección de joyas de lujo</p>
+            </div>
+
+            <!-- Filtros y búsqueda -->
+            <div class="filtros-section">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Buscar productos...">
+                </div>
+                <div class="filtros">
+                    <button class="filtro-btn active" data-categoria="todas">
+                        <i class="fas fa-th"></i> Todas
+                    </button>
+                    <button class="filtro-btn" data-categoria="anillos">
+                        <i class="fas fa-ring"></i> Anillos
+                    </button>
+                    <button class="filtro-btn" data-categoria="collares">
+                        <i class="fas fa-gem"></i> Collares
+                    </button>
+                    <button class="filtro-btn" data-categoria="aretes">
+                        <i class="fas fa-circle"></i> Aretes
+                    </button>
+                    <button class="filtro-btn" data-categoria="pulseras">
+                        <i class="fas fa-circle-notch"></i> Pulseras
+                    </button>
+                </div>
+                <div class="ordenar">
+                    <label>Ordenar por:</label>
+                    <select id="ordenar-select">
+                        <option value="destacado">Destacados</option>
+                        <option value="precio-asc">Precio: Menor a Mayor</option>
+                        <option value="precio-desc">Precio: Mayor a Menor</option>
+                        <option value="nombre">Nombre A-Z</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid de productos -->
+            <div class="productos-grid" id="productos-grid">
+                <% if (productos.length === 0) { %>
+                    <div class="no-productos">
+                        <i class="fas fa-gem"></i>
+                        <h3>No hay productos disponibles</h3>
+                        <p>Vuelve pronto para ver nuestras novedades</p>
+                    </div>
+                <% } else { %>
+                    <% productos.forEach(producto => { %>
+                        <div class="producto-card" 
+                             data-categoria="<%= (producto.nombre_categoria || '').toLowerCase() %>"
+                             data-nombre="<%= producto.nombre_producto.toLowerCase() %>"
+                             data-precio="<%= producto.precio %>">
+                            
+                            <% if (producto.destacado) { %>
+                                <div class="badge-destacado">
+                                    <i class="fas fa-star"></i> Destacado
+                                </div>
+                            <% } %>
+                            
+                            <% if (producto.precio_descuento) { %>
+                                <div class="badge-descuento">
+                                    -<%= Math.round(((producto.precio - producto.precio_descuento) / producto.precio) * 100) %>%
+                                </div>
+                            <% } %>
+
+                            <div class="producto-imagen">
+                                <img src="<%= producto.imagen_url || '/images/default-product.jpg' %>" 
+                                     alt="<%= producto.nombre_producto %>"
+                                     onerror="this.src='/images/default-product.jpg'">
+                                <div class="producto-overlay">
+                                    <a href="/producto/<%= producto.id_producto %>" class="btn-ver-detalle">
+                                        <i class="fas fa-eye"></i> Ver Detalles
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="producto-info">
+                                <span class="producto-categoria">
+                                    <i class="fas fa-tag"></i> <%= producto.nombre_categoria || 'Sin categoría' %>
+                                </span>
+                                <h3 class="producto-nombre">
+                                    <a href="/producto/<%= producto.id_producto %>">
+                                        <%= producto.nombre_producto %>
+                                    </a>
+                                </h3>
+                                <p class="producto-material">
+                                    <i class="fas fa-gem"></i> <%= producto.material || 'Material premium' %>
+                                </p>
+                                
+                                <div class="producto-precio-section">
+                                    <% if (producto.precio_descuento) { %>
+                                        <span class="precio-original">GTQ <%= parseFloat(producto.precio).toFixed(2) %></span>
+                                        <span class="precio-actual">GTQ <%= parseFloat(producto.precio_descuento).toFixed(2) %></span>
+                                    <% } else { %>
+                                        <span class="precio-actual">GTQ <%= parseFloat(producto.precio).toFixed(2) %></span>
+                                    <% } %>
+                                </div>
+
+                                <!-- INDICADOR DE STOCK -->
+                                <div class="stock-info">
+                                    <% if (producto.stock_disponible > 0) { %>
+                                        <% if (producto.stock_disponible <= 5) { %>
+                                            <span class="stock-badge bajo-stock">
+                                                <i class="fas fa-exclamation-triangle"></i> 
+                                                Solo <%= producto.stock_disponible %> <%= producto.stock_disponible === 1 ? 'disponible' : 'disponibles' %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="stock-badge disponible">
+                                                <i class="fas fa-check-circle"></i> 
+                                                <%= producto.stock_disponible %> disponibles
+                                            </span>
+                                        <% } %>
+                                    <% } else { %>
+                                        <span class="stock-badge agotado">
+                                            <i class="fas fa-times-circle"></i> Agotado
+                                        </span>
+                                    <% } %>
+                                </div>
+
+                                <% if (producto.stock_disponible > 0) { %>
+                                    <% if (user) { %>
+                                        <form action="/carrito/agregar" method="POST" class="form-agregar-carrito">
+                                            <input type="hidden" name="id_producto" value="<%= producto.id_producto %>">
+                                            <input type="hidden" name="cantidad" value="1">
+                                            <button type="submit" class="btn-agregar-carrito">
+                                                <i class="fas fa-shopping-cart"></i> Agregar al Carrito
+                                            </button>
+                                        </form>
+                                    <% } else { %>
+                                        <a href="/login" class="btn-agregar-carrito">
+                                            <i class="fas fa-lock"></i> Iniciar Sesión para Comprar
+                                        </a>
+                                    <% } %>
+                                <% } else { %>
+                                    <button class="btn-agotado" disabled>
+                                        <i class="fas fa-times-circle"></i> Agotado
+                                    </button>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>MGMsteel</h3>
+                    <p>Joyería de lujo y elegancia desde 2025</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Enlaces Rápidos</h4>
+                    <a href="/">Inicio</a>
+                    <a href="/catalogo">Catálogo</a>
+                    <a href="/perfil">Mi Perfil</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Contacto</h4>
+                    <p><i class="fas fa-phone"></i> +502 1234-5678</p>
+                    <p><i class="fas fa-envelope"></i> contacto@mgmsteel.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 MGMsteel. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/producto-carrito.js"></script>
+</body>
+</html>

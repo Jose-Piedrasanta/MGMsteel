@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGMsteel - Mis Tarjetas</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/tarjetas.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <div class="tarjetas-container">
+        <div class="tarjetas-header">
+            <h1><i class="fas fa-credit-card"></i> Mis Tarjetas</h1>
+            <button class="btn-nueva-tarjeta" id="btn-nueva-tarjeta">
+                <i class="fas fa-plus"></i> Agregar Tarjeta
+            </button>
+        </div>
+
+        <!-- Mensajes -->
+        <% if (typeof success !== 'undefined' && success) { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <%= success %>
+            </div>
+        <% } %>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <%= error %>
+            </div>
+        <% } %>
+
+        <% if (tarjetas.length === 0) { %>
+            <!-- Sin Tarjetas -->
+            <div class="sin-tarjetas">
+                <i class="fas fa-credit-card"></i>
+                <h2>No tienes tarjetas guardadas</h2>
+                <p>Agrega una tarjeta para realizar pagos más rápido</p>
+                <button class="btn-agregar-primera" onclick="document.getElementById('btn-nueva-tarjeta').click()">
+                    <i class="fas fa-plus"></i> Agregar Mi Primera Tarjeta
+                </button>
+            </div>
+        <% } else { %>
+            <!-- Lista de Tarjetas -->
+            <div class="tarjetas-grid">
+                <% tarjetas.forEach(function(tarjeta) { %>
+                    <div class="tarjeta-card <%= tarjeta.tipo_tarjeta.toLowerCase() %>">
+                        <% if (tarjeta.predeterminada) { %>
+                            <span class="badge-predeterminada">
+                                <i class="fas fa-star"></i> Predeterminada
+                            </span>
+                        <% } %>
+                        
+                        <div class="tarjeta-tipo">
+                            <% if (tarjeta.tipo_tarjeta.toLowerCase() === 'visa') { %>
+                                <i class="fab fa-cc-visa"></i>
+                            <% } else if (tarjeta.tipo_tarjeta.toLowerCase() === 'mastercard') { %>
+                                <i class="fab fa-cc-mastercard"></i>
+                            <% } else if (tarjeta.tipo_tarjeta.toLowerCase() === 'amex') { %>
+                                <i class="fab fa-cc-amex"></i>
+                            <% } else { %>
+                                <i class="fas fa-credit-card"></i>
+                            <% } %>
+                            <span><%= tarjeta.tipo_tarjeta.toUpperCase() %></span>
+                        </div>
+
+                        <div class="tarjeta-numero">
+                            •••• •••• •••• <%= tarjeta.numero_tarjeta %>
+                        </div>
+
+                        <div class="tarjeta-info">
+                            <div class="info-item">
+                                <span class="label">Titular</span>
+                                <span class="valor"><%= tarjeta.nombre_titular %></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Vencimiento</span>
+                                <span class="valor"><%= tarjeta.mes_expiracion %>/<%= tarjeta.año_expiracion %></span>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta-acciones">
+                            <% if (!tarjeta.predeterminada) { %>
+                                <form action="/tarjetas/predeterminada/<%= tarjeta.id_tarjeta %>" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn-accion btn-predeterminada" title="Establecer como predeterminada">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                </form>
+                            <% } %>
+                            
+                            <button class="btn-accion btn-edit" data-id="<%= tarjeta.id_tarjeta %>" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            
+                            <form action="/tarjetas/eliminar/<%= tarjeta.id_tarjeta %>" method="POST" style="display: inline;">
+                                <button type="submit" class="btn-accion btn-delete" title="Eliminar" onclick="return confirm('¿Estás seguro de eliminar esta tarjeta?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- MODAL PARA AGREGAR/EDITAR TARJETA -->
+    <div id="modal-tarjeta" class="modal-tarjeta">
+        <div class="modal-tarjeta-content">
+            <div class="modal-tarjeta-header">
+                <h2 id="modal-title"><i class="fas fa-credit-card"></i> Nueva Tarjeta</h2>
+                <button type="button" class="btn-close" onclick="cerrarModalTarjeta()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="form-tarjeta" method="POST">
+                <input type="hidden" id="id_tarjeta" name="id_tarjeta">
+
+                <div class="form-group">
+                    <label for="nombre_titular">
+                        <i class="fas fa-user"></i> Nombre del Titular *
+                    </label>
+                    <input type="text" 
+                           id="nombre_titular" 
+                           name="nombre_titular" 
+                           placeholder="Como aparece en la tarjeta"
+                           required
+                           maxlength="255">
+                </div>
+
+                <div class="form-group">
+                    <label for="numero_tarjeta">
+                        <i class="fas fa-credit-card"></i> Número de Tarjeta *
+                    </label>
+                    <input type="text" 
+                           id="numero_tarjeta" 
+                           name="numero_tarjeta" 
+                           placeholder="1234 5678 9012 3456"
+                           required
+                           maxlength="19">
+                    <div id="tarjeta-tipo-icon" class="tarjeta-tipo-icon"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mes_expiracion">
+                            <i class="fas fa-calendar"></i> Vencimiento *
+                        </label>
+                        <div class="expiracion-inputs">
+                            <select id="mes_expiracion" name="mes_expiracion" required>
+                                <option value="">Mes</option>
+                                <option value="01">01</option>
+                                <option value="02">02</option>
+                                <option value="03">03</option>
+                                <option value="04">04</option>
+                                <option value="05">05</option>
+                                <option value="06">06</option>
+                                <option value="07">07</option>
+                                <option value="08">08</option>
+                                <option value="09">09</option>
+                                <option value="10">10</option>
+                                <option value="11">11</option>
+                                <option value="12">12</option>
+                            </select>
+                            <span>/</span>
+                            <select id="año_expiracion" name="año_expiracion" required>
+                                <option value="">Año</option>
+                                <% for(let year = 2025; year <= 2035; year++) { %>
+                                    <option value="<%= year %>"><%= year %></option>
+                                <% } %>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cvv">
+                            <i class="fas fa-lock"></i> CVV *
+                        </label>
+                        <input type="text" 
+                               id="cvv" 
+                               name="cvv" 
+                               placeholder="123"
+                               required
+                               maxlength="4"
+                               pattern="[0-9]{3,4}">
+                    </div>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" 
+                               id="predeterminada" 
+                               name="predeterminada" 
+                               value="true">
+                        <span>Establecer como tarjeta predeterminada</span>
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancelar" onclick="cerrarModalTarjeta()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn-guardar">
+                        <i class="fas fa-save"></i> Guardar Tarjeta
+                    </button>
+                </div>
+            </form>
+
+            <div class="seguridad-info">
+                <i class="fas fa-shield-alt"></i>
+                <p><strong>Seguro y protegido:</strong> Tus datos están encriptados y protegidos con los más altos estándares de seguridad.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 MGMsteel - Joyería de Acero. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/js/tarjetas.js"></script>
+</body>
+</html>

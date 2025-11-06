@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGMsteel - Pedido Confirmado</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/pedido-confirmado.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <div class="confirmacion-container">
+        <div class="confirmacion-card">
+            <div class="icono-exito">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            
+            <h1>¡Pedido Confirmado!</h1>
+            <p class="mensaje-principal">Tu pedido ha sido realizado exitosamente</p>
+            
+            <div class="pedido-info">
+                <div class="info-item">
+                    <span class="label">Número de Pedido:</span>
+                    <span class="valor pedido-numero">#<%= pedido.id_pedido %></span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Fecha:</span>
+                    <span class="valor"><%= new Date(pedido.fecha_pedido).toLocaleDateString('es-GT', { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Total:</span>
+                    <span class="valor total">GTQ <%= parseFloat(pedido.total).toFixed(2) %></span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Método de Pago:</span>
+                    <span class="valor"><%= pedido.metodo_pago === 'transferencia' ? 'Transferencia Bancaria' : pedido.metodo_pago === 'efectivo' ? 'Pago Contra Entrega' : 'Tarjeta de Crédito/Débito' %></span>
+                </div>
+            </div>
+
+            <div class="direccion-envio">
+                <h3><i class="fas fa-map-marker-alt"></i> Dirección de Envío</h3>
+                <p><strong><%= pedido.nombre_completo %></strong></p>
+                <p><%= pedido.direccion_linea1 %></p>
+                <p><%= pedido.municipio %>, <%= pedido.departamento %></p>
+                <p><i class="fas fa-phone"></i> <%= pedido.telefono %></p>
+            </div>
+
+            <div class="productos-pedido">
+                <h3><i class="fas fa-box"></i> Productos</h3>
+                <div class="productos-lista">
+                    <% detalles.forEach(function(detalle) { %>
+                        <div class="producto-pedido-item">
+                            <div>
+                                <strong><%= detalle.nombre_producto %></strong>
+                                <span>x<%= detalle.cantidad %></span>
+                            </div>
+                            <span>GTQ <%= (parseFloat(detalle.precio_unitario) * parseInt(detalle.cantidad)).toFixed(2) %></span>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+
+            <div class="proximos-pasos">
+                <h3><i class="fas fa-info-circle"></i> Próximos Pasos</h3>
+                <ul>
+                    <% if (pedido.metodo_pago === 'transferencia') { %>
+                        <li><i class="fas fa-university"></i> Realiza la transferencia a nuestra cuenta bancaria</li>
+                        <li><i class="fas fa-envelope"></i> Envía el comprobante de pago por correo o WhatsApp</li>
+                    <% } else if (pedido.metodo_pago === 'efectivo') { %>
+                        <li><i class="fas fa-truck"></i> Prepara el monto exacto para la entrega</li>
+                    <% } else { %>
+                        <li><i class="fas fa-credit-card"></i> Tu pago ha sido procesado exitosamente</li>
+                    <% } %>
+                    <li><i class="fas fa-box"></i> Prepararemos tu pedido para envío</li>
+                    <li><i class="fas fa-shipping-fast"></i> Recibirás tu pedido en 3-5 días hábiles</li>
+                </ul>
+            </div>
+
+            <div class="acciones-confirmacion">
+                <a href="/mis-pedidos" class="btn-ver-pedidos">
+                    <i class="fas fa-shopping-bag"></i> Ver Mis Pedidos
+                </a>
+                <a href="/catalogo" class="btn-seguir-comprando">
+                    <i class="fas fa-gem"></i> Seguir Comprando
+                </a>
+            </div>
+
+            <div class="contacto-info">
+                <p><i class="fas fa-headset"></i> ¿Tienes dudas? Contáctanos al <strong>+502 1234-5678</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 MGMsteel - Joyería de Acero. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Animación de entrada
+        document.addEventListener('DOMContentLoaded', function() {
+            const card = document.querySelector('.confirmacion-card');
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.6s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100);
+            
+            // Confetti effect
+            const icono = document.querySelector('.icono-exito');
+            icono.style.transform = 'scale(0)';
+            setTimeout(() => {
+                icono.style.transition = 'all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                icono.style.transform = 'scale(1)';
+            }, 300);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGM Steel - Dashboard Admin</title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="/images/mgmsteel.jpg" alt="MGM Steel Logo">
+                <h2>Admin Panel</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard" class="active">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="/admin/productos">
+                    <i class="fas fa-gem"></i> Productos
+                </a>
+                <a href="/admin/categorias">
+                    <i class="fas fa-tags"></i> Categorías
+                </a>
+                <a href="/admin/pedidos">
+                    <i class="fas fa-shopping-bag"></i> Pedidos
+                </a>
+                <a href="/admin/usuarios">
+                    <i class="fas fa-users"></i> Usuarios
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="btn-volver-sitio">
+                    <i class="fas fa-arrow-left"></i> Volver al Sitio
+                </a>
+                <a href="/logout" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1><i class="fas fa-chart-line"></i> Dashboard</h1>
+                <div class="user-info">
+                    <span>Bienvenido, <strong><%= admin.nombre %></strong></span>
+                </div>
+            </header>
+
+            <!-- Tarjetas de Estadísticas -->
+            <div class="stats-grid">
+                <!-- Total Productos -->
+                <div class="stat-card stat-productos">
+                    <div class="stat-icon">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Productos</h3>
+                        <p class="stat-number"><%= stats.total_productos %></p>
+                        <small><%= stats.productos_activos %> activos | <%= stats.productos_inactivos %> inactivos</small>
+                    </div>
+                </div>
+
+                <!-- Total Usuarios/Clientes -->
+                <div class="stat-card stat-usuarios">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Clientes</h3>
+                        <p class="stat-number"><%= stats.total_clientes %></p>
+                        <small><%= stats.clientes_activos %> activos</small>
+                    </div>
+                </div>
+
+                <!-- Total Pedidos -->
+                <div class="stat-card stat-pedidos">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Pedidos</h3>
+                        <p class="stat-number"><%= stats.total_pedidos %></p>
+                        <small><%= stats.pedidos_pendientes %> pendientes</small>
+                    </div>
+                </div>
+
+                <!-- Ventas del Mes -->
+                <div class="stat-card stat-ventas">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Ventas del Mes</h3>
+                        <p class="stat-number">GTQ <%= parseFloat(stats.ventas_mes).toFixed(2) %></p>
+                        <small>Total de ventas</small>
+                    </div>
+                </div>
+
+                <!-- Productos con Bajo Stock -->
+                <div class="stat-card stat-stock">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Bajo Stock</h3>
+                        <p class="stat-number"><%= stats.productos_bajo_stock %></p>
+                        <small>Productos con stock menor a 5</small>
+                    </div>
+                </div>
+
+                <!-- Categorías -->
+                <div class="stat-card stat-categorias">
+                    <div class="stat-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Categorías</h3>
+                        <p class="stat-number"><%= stats.total_categorias %></p>
+                        <small>Total de categorías</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secciones de Datos -->
+            <div class="dashboard-sections">
+                <!-- Productos Destacados -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-star"></i> Productos Destacados</h2>
+                        <a href="/admin/productos" class="btn-link">Ver todos</a>
+                    </div>
+                    <div class="productos-destacados-grid">
+                        <% if (productosDestacados.length === 0) { %>
+                            <p class="no-data-message">No hay productos destacados</p>
+                        <% } else { %>
+                            <% productosDestacados.forEach(function(producto) { %>
+                                <div class="producto-destacado-card">
+                                    <img src="<%= producto.imagen_url || '/images/default-product.jpg' %>" alt="<%= producto.nombre_producto %>">
+                                    <h4><%= producto.nombre_producto %></h4>
+                                    <p class="precio">GTQ <%= parseFloat(producto.precio).toFixed(2) %></p>
+                                    <span class="stock">Stock: <%= producto.stock_disponible %></span>
+                                </div>
+                            <% }); %>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Productos con Bajo Stock -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-exclamation-triangle"></i> Productos con Bajo Stock</h2>
+                        <a href="/admin/productos" class="btn-link">Ver todos</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Material</th>
+                                    <th>Stock</th>
+                                    <th>Precio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (productosBajoStock.length === 0) { %>
+                                    <tr>
+                                        <td colspan="4" class="no-data-message">No hay productos con bajo stock</td>
+                                    </tr>
+                                <% } else { %>
+                                    <% productosBajoStock.forEach(function(producto) { %>
+                                        <tr>
+                                            <td><strong><%= producto.nombre_producto %></strong></td>
+                                            <td><%= producto.material || 'N/A' %></td>
+                                            <td><span class="badge badge-danger"><%= producto.stock_disponible %></span></td>
+                                            <td class="precio">GTQ <%= parseFloat(producto.precio).toFixed(2) %></td>
+                                        </tr>
+                                    <% }); %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Últimos Clientes Registrados -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-user-plus"></i> Últimos Clientes Registrados</h2>
+                        <a href="/admin/usuarios" class="btn-link">Ver todos</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Email</th>
+                                    <th>Teléfono</th>
+                                    <th>Fecha Registro</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (ultimosClientes.length === 0) { %>
+                                    <tr>
+                                        <td colspan="4" class="no-data-message">No hay clientes registrados</td>
+                                    </tr>
+                                <% } else { %>
+                                    <% ultimosClientes.forEach(function(cliente) { %>
+                                        <tr>
+                                            <td><strong><%= cliente.nombre %> <%= cliente.apellido %></strong></td>
+                                            <td><%= cliente.email %></td>
+                                            <td><%= cliente.telefono || 'N/A' %></td>
+                                            <td><%= new Date(cliente.fecha_registro).toLocaleDateString('es-GT') %></td>
+                                        </tr>
+                                    <% }); %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Estadísticas por Categoría -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-pie"></i> Productos por Categoría</h2>
+                        <a href="/admin/categorias" class="btn-link">Gestionar</a>
+                    </div>
+                    <div class="categorias-stats">
+                        <% if (productosPorCategoria.length === 0) { %>
+                            <p class="no-data-message">No hay datos de categorías</p>
+                        <% } else { %>
+                            <% for (var i = 0; i < productosPorCategoria.length; i++) { 
+                                var cat = productosPorCategoria[i];
+                                var totalProductos = parseInt(stats.total_productos) || 1;
+                                var totalCategoria = parseInt(cat.total) || 0;
+                                var porcentaje = Math.round((totalCategoria / totalProductos) * 100);
+                            %>
+                                <div class="categoria-stat-item">
+                                    <div class="categoria-info">
+                                        <h4><%= cat.nombre_categoria %></h4>
+                                        <p><%= cat.total %> productos</p>
+                                    </div>
+                                    <div class="categoria-progress">
+  <div class="progress-bar" data-width="<%= porcentaje %>"></div>
+                                    </div>
+                                    <small style="color: #666; font-size: 0.85rem; display: block; margin-top: 5px;"><%= porcentaje %>% del total</small>
+                                </div>
+                            <% } %>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>

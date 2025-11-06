@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGM Steel - Gestión de Productos</title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="/images/mgmsteel.jpg" alt="MGM Steel Logo">
+                <h2>Admin Panel</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="/admin/productos" class="active">
+                    <i class="fas fa-gem"></i> Productos
+                </a>
+                <a href="/admin/categorias">
+                    <i class="fas fa-tags"></i> Categorías
+                </a>
+                <a href="/admin/pedidos">
+                    <i class="fas fa-shopping-bag"></i> Pedidos
+                </a>
+                <a href="/admin/usuarios">
+                    <i class="fas fa-users"></i> Usuarios
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="btn-volver-sitio">
+                    <i class="fas fa-arrow-left"></i> Volver al Sitio
+                </a>
+                <a href="/logout" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1><i class="fas fa-gem"></i> Gestión de Productos</h1>
+                <div class="user-info">
+                    <span>Bienvenido, <strong><%= admin.nombre %></strong></span>
+                </div>
+            </header>
+
+            <!-- Mensajes -->
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <%= success %>
+                </div>
+            <% } %>
+
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <!-- Acciones -->
+            <div class="actions-bar">
+                <button class="btn-primary" id="btn-nuevo-producto">
+                    <i class="fas fa-plus"></i> Nuevo Producto
+                </button>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-productos" placeholder="Buscar productos...">
+                </div>
+            </div>
+
+            <!-- Tabla de Productos -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Imagen</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Material</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Estado</th>
+                            <th>Destacado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (productos.length === 0) { %>
+                            <tr>
+                                <td colspan="10" class="no-data">
+                                    <i class="fas fa-gem"></i>
+                                    <p>No hay productos registrados</p>
+                                </td>
+                            </tr>
+                        <% } else { %>
+                            <% productos.forEach(function(producto) { %>
+                                <tr data-nombre="<%= producto.nombre_producto.toLowerCase() %>">
+                                    <td><%= producto.id_producto %></td>
+                                    <td>
+                                        <img src="<%= producto.imagen_url || '/images/default-product.jpg' %>" 
+                                             alt="<%= producto.nombre_producto %>"
+                                             class="producto-thumbnail">
+                                    </td>
+                                    <td><strong><%= producto.nombre_producto %></strong></td>
+                                    <td><%= producto.nombre_categoria || 'Sin categoría' %></td>
+                                    <td><%= producto.material || 'N/A' %></td>
+                                    <td class="precio">GTQ <%= parseFloat(producto.precio).toFixed(2) %></td>
+                                    <td>
+                                        <% if (producto.stock_disponible > 0) { %>
+                                            <span class="badge badge-success"><%= producto.stock_disponible %></span>
+                                        <% } else { %>
+                                            <span class="badge badge-danger"><%= producto.stock_disponible %></span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (producto.activo) { %>
+                                            <span class="badge badge-success">Activo</span>
+                                        <% } else { %>
+                                            <span class="badge badge-secondary">Inactivo</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (producto.destacado) { %>
+                                            <i class="fas fa-star" style="color: #ffd700; font-size: 1.3rem;"></i>
+                                        <% } else { %>
+                                            <i class="far fa-star" style="color: #ccc; font-size: 1.3rem;"></i>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-icon btn-edit btn-editar-producto" data-id="<%= producto.id_producto %>" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <form action="/admin/productos/eliminar/<%= producto.id_producto %>" method="POST" style="display: inline;">
+                                                <button type="submit" class="btn-icon btn-delete" onclick="return confirm('¿Estás seguro de eliminar este producto?')" title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Nuevo/Editar Producto -->
+    <div id="modal-producto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Nuevo Producto</h2>
+                <button type="button" class="btn-close-modal" onclick="cerrarModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form action="/admin/productos/agregar" method="POST" id="form-producto" enctype="multipart/form-data">
+                <input type="hidden" name="id_producto" id="id_producto">
+                <input type="hidden" name="imagen_actual" id="imagen_actual">
+                
+                <div class="form-grid">
+                    <!-- Nombre del Producto -->
+                    <div class="form-group full-width">
+                        <label for="nombre_producto">Nombre del Producto *</label>
+                        <input type="text" id="nombre_producto" name="nombre_producto" placeholder="Ej: Anillo de Compromiso Oro 18k" required>
+                    </div>
+
+                    <!-- Categoría -->
+                    <div class="form-group">
+                        <label for="id_categoria">Categoría *</label>
+                        <select id="id_categoria" name="id_categoria" required>
+                            <option value="">Selecciona una categoría</option>
+                            <% categorias.forEach(function(categoria) { %>
+                                <option value="<%= categoria.id_categoria %>"><%= categoria.nombre_categoria %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <!-- Material -->
+                    <div class="form-group">
+                        <label for="material">Material *</label>
+                        <input type="text" id="material" name="material" placeholder="Ej: Oro 18k, Plata 925" required>
+                    </div>
+
+                    <!-- Precio -->
+                    <div class="form-group">
+                        <label for="precio">Precio (GTQ) *</label>
+                        <input type="number" id="precio" name="precio" step="0.01" placeholder="1500.00" required>
+                    </div>
+
+                    <!-- Precio con Descuento -->
+                    <div class="form-group">
+                        <label for="precio_descuento">Precio con Descuento (GTQ)</label>
+                        <input type="number" id="precio_descuento" name="precio_descuento" step="0.01" placeholder="1200.00">
+                        <small>Deja vacío si no hay descuento</small>
+                    </div>
+
+                    <!-- Stock Disponible -->
+                    <div class="form-group">
+                        <label for="stock_disponible">Stock Disponible *</label>
+                        <input type="number" id="stock_disponible" name="stock_disponible" placeholder="10" required>
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="form-group full-width">
+                        <label for="descripcion">Descripción del Producto *</label>
+                        <textarea id="descripcion" name="descripcion" rows="4" placeholder="Hermoso anillo de compromiso elaborado en oro 18k con acabados de alta calidad..." required></textarea>
+                    </div>
+
+                    <!-- Imagen del Producto -->
+                    <div class="form-group full-width">
+                        <label for="imagen">Imagen del Producto *</label>
+                        <div class="upload-area" id="upload-area">
+                            <div class="upload-content" id="upload-content">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Haz clic aquí o arrastra una imagen</p>
+                                <small>JPG, PNG o WEBP (máx. 5MB)</small>
+                            </div>
+                            <img id="preview-imagen" class="preview-imagen" style="display: none;">
+                            <input type="file" id="imagen" name="imagen" accept="image/*" style="display: none;">
+                        </div>
+                        <button type="button" class="btn-cambiar-imagen" id="btn-cambiar-imagen" style="display: none;">
+                            <i class="fas fa-sync"></i> Cambiar Imagen
+                        </button>
+                    </div>
+
+                    <!-- Opciones -->
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="destacado" name="destacado" value="true">
+                            <span>Producto Destacado</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="activo" name="activo" value="true" checked>
+                            <span>Producto Activo</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Guardar Producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/admin-productos.js"></script>
+</body>
+</html>

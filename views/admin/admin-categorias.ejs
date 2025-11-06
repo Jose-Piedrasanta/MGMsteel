@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGM Steel - Gestión de Categorías</title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="/images/mgmsteel.jpg" alt="MGM Steel Logo">
+                <h2>Admin Panel</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="/admin/productos">
+                    <i class="fas fa-gem"></i> Productos
+                </a>
+                <a href="/admin/categorias" class="active">
+                    <i class="fas fa-tags"></i> Categorías
+                </a>
+                <a href="/admin/pedidos">
+                    <i class="fas fa-shopping-bag"></i> Pedidos
+                </a>
+                <a href="/admin/usuarios">
+                    <i class="fas fa-users"></i> Usuarios
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="btn-volver-sitio">
+                    <i class="fas fa-arrow-left"></i> Volver al Sitio
+                </a>
+                <a href="/logout" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1><i class="fas fa-tags"></i> Gestión de Categorías</h1>
+                <div class="user-info">
+                    <span>Bienvenido, <strong><%= user.nombre %></strong></span>
+                </div>
+            </header>
+
+            <!-- Alertas -->
+            <% if (success) { %>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <%= success %>
+                </div>
+            <% } %>
+            
+            <% if (error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <!-- Barra de acciones -->
+            <div class="actions-bar">
+                <button class="btn-primary" onclick="abrirModalAgregar()">
+                    <i class="fas fa-plus"></i> Nueva Categoría
+                </button>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="buscarCategoria" placeholder="Buscar categoría...">
+                </div>
+            </div>
+
+            <!-- Tabla de Categorías -->
+            <div class="table-container">
+                <% if (categorias.length === 0) { %>
+                    <div class="no-data">
+                        <i class="fas fa-tags"></i>
+                        <h3>No hay categorías registradas</h3>
+                        <p>Agrega tu primera categoría para organizar los productos</p>
+                    </div>
+                <% } else { %>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Productos</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaCategorias">
+    <% categorias.forEach(function(categoria) { %>
+        <tr>
+            <td><strong>#<%= categoria.id_categoria %></strong></td>
+            <td><%= categoria.nombre_categoria %></td>
+            <td><%= categoria.descripcion || 'Sin descripción' %></td>
+            <td>
+                <span class="badge badge-success">
+                    <%= categoria.total_productos %> productos
+                </span>
+            </td>
+            <td>
+                <div class="action-buttons">
+                    <button class="btn-icon btn-edit" 
+                            data-id="<%= categoria.id_categoria %>"
+                            onclick="abrirModalEditar(this.dataset.id)">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <% if (categoria.total_productos == 0) { %>
+                        <button class="btn-icon btn-delete" 
+                                data-id="<%= categoria.id_categoria %>"
+                                data-nombre="<%= categoria.nombre_categoria %>"
+                                onclick="eliminarCategoria(this.dataset.id, this.dataset.nombre)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    <% } else { %>
+                        <button class="btn-icon btn-delete" 
+                                style="opacity: 0.5; cursor: not-allowed;"
+                                title="No se puede eliminar una categoría con productos">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    <% } %>
+                </div>
+            </td>
+        </tr>
+    <% }); %>
+</tbody>
+                    </table>
+                <% } %>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Agregar Categoría -->
+    <div class="modal" id="modalAgregar">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus"></i> Nueva Categoría</h2>
+                <button class="btn-close-modal" onclick="cerrarModal('modalAgregar')">&times;</button>
+            </div>
+            
+            <form action="/admin/categorias/agregar" method="POST">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="nombre_categoria">Nombre de la Categoría *</label>
+                        <input type="text" id="nombre_categoria" name="nombre_categoria" 
+                               placeholder="Ej: Anillos, Collares, Aretes..." required>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="descripcion">Descripción</label>
+                        <textarea id="descripcion" name="descripcion" rows="3" 
+                                  placeholder="Descripción breve de la categoría (opcional)"></textarea>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modalAgregar')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Guardar Categoría
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Editar Categoría -->
+    <div class="modal" id="modalEditar">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Editar Categoría</h2>
+                <button class="btn-close-modal" onclick="cerrarModal('modalEditar')">&times;</button>
+            </div>
+            
+            <form action="/admin/categorias/editar" method="POST">
+                <input type="hidden" id="edit_id_categoria" name="id_categoria">
+                
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="edit_nombre_categoria">Nombre de la Categoría *</label>
+                        <input type="text" id="edit_nombre_categoria" name="nombre_categoria" required>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="edit_descripcion">Descripción</label>
+                        <textarea id="edit_descripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modalEditar')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Actualizar Categoría
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Eliminar -->
+    <div class="modal" id="modalEliminar">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación</h2>
+                <button class="btn-close-modal" onclick="cerrarModal('modalEliminar')">&times;</button>
+            </div>
+            
+            <form id="formEliminar" method="POST">
+                <p style="padding: 20px; text-align: center; font-size: 1.1rem;">
+                    ¿Estás seguro de que deseas eliminar la categoría <strong id="nombreCategoriaEliminar"></strong>?
+                </p>
+                <p style="padding: 0 20px 20px; text-align: center; color: #dc3545;">
+                    <i class="fas fa-info-circle"></i> Esta acción no se puede deshacer.
+                </p>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modalEliminar')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary" style="background: #dc3545;">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Funciones para modales
+        function abrirModalAgregar() {
+            document.getElementById('modalAgregar').classList.add('active');
+        }
+
+        async function abrirModalEditar(id) {
+            try {
+                const response = await fetch(`/admin/categorias/obtener/${id}`);
+                const categoria = await response.json();
+                
+                document.getElementById('edit_id_categoria').value = categoria.id_categoria;
+                document.getElementById('edit_nombre_categoria').value = categoria.nombre_categoria;
+                document.getElementById('edit_descripcion').value = categoria.descripcion || '';
+                
+                document.getElementById('modalEditar').classList.add('active');
+            } catch (error) {
+                console.error('Error al cargar categoría:', error);
+                alert('Error al cargar los datos de la categoría');
+            }
+        }
+
+        function eliminarCategoria(id, nombre) {
+            document.getElementById('nombreCategoriaEliminar').textContent = nombre;
+            document.getElementById('formEliminar').action = `/admin/categorias/eliminar/${id}`;
+            document.getElementById('modalEliminar').classList.add('active');
+        }
+
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+
+        // Búsqueda en tiempo real
+        document.getElementById('buscarCategoria').addEventListener('keyup', function() {
+            const searchValue = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#tablaCategorias tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchValue)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

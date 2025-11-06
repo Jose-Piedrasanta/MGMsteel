@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGM Steel - Gestión de Pedidos</title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Estilos específicos para pedidos */
+        .pedidos-lista {
+            display: grid;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .pedido-item {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .pedido-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.3);
+        }
+
+        .pedido-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .pedido-id-info h3 {
+            font-size: 1.3rem;
+            color: #2c2c2c;
+            margin: 0 0 5px 0;
+        }
+
+        .pedido-numero {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        .estado-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .estado-badge.pendiente { background: #ff9800; }
+        .estado-badge.confirmado { background: #2196f3; }
+        .estado-badge.enviado { background: #9c27b0; }
+        .estado-badge.entregado { background: #4caf50; }
+        .estado-badge.cancelado { background: #dc3545; }
+
+        .pedido-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: #999;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: #2c2c2c;
+            font-weight: 600;
+        }
+
+        .detail-value.total-price {
+            color: #d4af37;
+            font-size: 1.3rem;
+        }
+
+        .pedido-actions-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pedido-detalles-extra {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+            display: none;
+        }
+
+        .pedido-detalles-extra.show {
+            display: block;
+        }
+
+        .detalles-section {
+            margin-bottom: 20px;
+        }
+
+        .detalles-section h4 {
+            color: #d4af37;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .productos-pedido-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .productos-pedido-table th {
+            background: #f9f9f9;
+            padding: 10px;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .productos-pedido-table td {
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .direccion-box {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #d4af37;
+        }
+
+        .direccion-box p {
+            margin: 5px 0;
+            color: #2c2c2c;
+        }
+
+        .filtros-pedidos {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filtro-btn-pedido {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #2c2c2c;
+        }
+
+        .filtro-btn-pedido:hover,
+        .filtro-btn-pedido.active {
+            background: linear-gradient(135deg, #d4af37, #ffd700);
+            border-color: #d4af37;
+            color: #2c2c2c;
+        }
+
+        /* Modal - usando estilos existentes */
+        .modal-radio-option {
+            display: block;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-radio-option:hover {
+            border-color: #d4af37;
+            background: #f9f9f9;
+        }
+
+        .modal-radio-option input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #d4af37;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="/images/mgmsteel.jpg" alt="MGM Steel Logo">
+                <h2>Admin Panel</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="/admin/productos">
+                    <i class="fas fa-gem"></i> Productos
+                </a>
+                <a href="/admin/categorias">
+                    <i class="fas fa-tags"></i> Categorías
+                </a>
+                <a href="/admin/pedidos" class="active">
+                    <i class="fas fa-shopping-bag"></i> Pedidos
+                </a>
+                <a href="/admin/usuarios">
+                    <i class="fas fa-users"></i> Usuarios
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="btn-volver-sitio">
+                    <i class="fas fa-arrow-left"></i> Volver al Sitio
+                </a>
+                <a href="/logout" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1><i class="fas fa-shopping-bag"></i> Gestión de Pedidos</h1>
+                <div class="user-info">
+                    <span>Bienvenido, <strong><%= user.nombre %></strong></span>
+                </div>
+            </header>
+
+            <!-- Tarjetas de Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card stat-pedidos">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Pendientes</h3>
+                        <p class="stat-number"><%= pedidos.filter(p => p.estado === 'pendiente').length %></p>
+                        <small>En espera de confirmación</small>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-usuarios">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Confirmados</h3>
+                        <p class="stat-number"><%= pedidos.filter(p => p.estado === 'confirmado').length %></p>
+                        <small>Preparando para envío</small>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-stock">
+                    <div class="stat-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>En Envío</h3>
+                        <p class="stat-number"><%= pedidos.filter(p => p.estado === 'enviado').length %></p>
+                        <small>En camino al cliente</small>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-ventas">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Entregados</h3>
+                        <p class="stat-number"><%= pedidos.filter(p => p.estado === 'entregado').length %></p>
+                        <small>Completados exitosamente</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filtros-pedidos">
+                <button class="filtro-btn-pedido active" data-estado="todos">
+                    <i class="fas fa-list"></i> Todos (<%= pedidos.length %>)
+                </button>
+                <button class="filtro-btn-pedido" data-estado="pendiente">
+                    <i class="fas fa-clock"></i> Pendientes
+                </button>
+                <button class="filtro-btn-pedido" data-estado="confirmado">
+                    <i class="fas fa-check"></i> Confirmados
+                </button>
+                <button class="filtro-btn-pedido" data-estado="enviado">
+                    <i class="fas fa-truck"></i> Enviados
+                </button>
+                <button class="filtro-btn-pedido" data-estado="entregado">
+                    <i class="fas fa-check-double"></i> Entregados
+                </button>
+                <button class="filtro-btn-pedido" data-estado="cancelado">
+                    <i class="fas fa-times"></i> Cancelados
+                </button>
+            </div>
+
+            <!-- Lista de Pedidos -->
+            <div class="pedidos-lista">
+                <% if (pedidos.length === 0) { %>
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-bag"></i>
+                        <h3>No hay pedidos registrados</h3>
+                        <p>Los pedidos de los clientes aparecerán aquí</p>
+                    </div>
+                <% } else { %>
+                    <% pedidos.forEach(pedido => { %>
+                        <div class="pedido-item" data-estado="<%= pedido.estado %>">
+                            <div class="pedido-header-info">
+                                <div class="pedido-id-info">
+                                    <h3>Pedido #<%= pedido.id_pedido %></h3>
+                                    <span class="pedido-numero"><%= pedido.numero_pedido %></span>
+                                </div>
+                                <span class="estado-badge <%= pedido.estado %>">
+                                    <%= pedido.estado.toUpperCase() %>
+                                </span>
+                            </div>
+
+                            <div class="pedido-details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">Cliente</span>
+                                    <span class="detail-value">
+                                        <%= pedido.cliente_nombre %> <%= pedido.cliente_apellido %>
+                                    </span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Email</span>
+                                    <span class="detail-value"><%= pedido.cliente_email %></span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Fecha</span>
+                                    <span class="detail-value">
+                                        <%= new Date(pedido.fecha_pedido).toLocaleDateString('es-GT') %>
+                                    </span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Total</span>
+                                    <span class="detail-value total-price">
+                                        GTQ <%= parseFloat(pedido.total).toFixed(2) %>
+                                    </span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Método de Pago</span>
+                                    <span class="detail-value">
+                                        <% if (pedido.metodo_pago === 'transferencia') { %>
+                                            <i class="fas fa-university"></i> Transferencia
+                                        <% } else if (pedido.metodo_pago === 'tarjeta') { %>
+                                            <i class="fas fa-credit-card"></i> Tarjeta
+                                        <% } else { %>
+                                            <i class="fas fa-money-bill"></i> Efectivo
+                                        <% } %>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="pedido-actions-btns">
+                                <button class="btn-primary btn-cambiar-estado" 
+                                        data-pedido-id="<%= pedido.id_pedido %>" 
+                                        data-pedido-estado="<%= pedido.estado %>">
+                                    <i class="fas fa-edit"></i> Cambiar Estado
+                                </button>
+                                <button class="btn-secondary btn-toggle-detalles" 
+                                        data-pedido-id="<%= pedido.id_pedido %>">
+                                    <i class="fas fa-eye"></i> Ver Detalles
+                                </button>
+                            </div>
+
+                            <!-- Detalles expandibles -->
+                            <div class="pedido-detalles-extra" id="detalles-<%= pedido.id_pedido %>">
+                                <div class="detalles-section">
+                                    <h4><i class="fas fa-box"></i> Productos del Pedido</h4>
+                                    <table class="productos-pedido-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Producto</th>
+                                                <th>Precio Unit.</th>
+                                                <th>Cantidad</th>
+                                                <th>Subtotal</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% pedido.detalles.forEach(detalle => { %>
+                                                <tr>
+                                                    <td><%= detalle.nombre_producto %></td>
+                                                    <td>GTQ <%= parseFloat(detalle.precio_unitario).toFixed(2) %></td>
+                                                    <td><%= detalle.cantidad %></td>
+                                                    <td>GTQ <%= parseFloat(detalle.subtotal).toFixed(2) %></td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="detalles-section">
+                                    <h4><i class="fas fa-map-marker-alt"></i> Dirección de Envío</h4>
+                                    <div class="direccion-box">
+                                        <p><strong><%= pedido.direccion_nombre %></strong></p>
+                                        <p><%= pedido.direccion_linea1 %></p>
+                                        <% if (pedido.direccion_linea2) { %>
+                                            <p><%= pedido.direccion_linea2 %></p>
+                                        <% } %>
+                                        <p><%= pedido.direccion_municipio %>, <%= pedido.direccion_departamento %></p>
+                                        <p>Tel: <%= pedido.direccion_telefono %></p>
+                                    </div>
+                                </div>
+
+                                <% if (pedido.comprobante_pago) { %>
+                                    <div class="detalles-section">
+                                        <h4><i class="fas fa-file-image"></i> Comprobante de Pago</h4>
+                                        <a href="<%= pedido.comprobante_pago %>" target="_blank" class="btn-secondary">
+                                            <i class="fas fa-download"></i> Ver Comprobante
+                                        </a>
+                                    </div>
+                                <% } %>
+
+                                <% if (pedido.notas) { %>
+                                    <div class="detalles-section">
+                                        <h4><i class="fas fa-sticky-note"></i> Notas del Cliente</h4>
+                                        <p style="background: #fff9e6; padding: 15px; border-radius: 8px; border-left: 4px solid #ff9800;">
+                                            <%= pedido.notas %>
+                                        </p>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para cambiar estado -->
+    <div class="modal" id="modal-estado">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-exchange-alt"></i> Cambiar Estado del Pedido</h2>
+                <button class="btn-close-modal" onclick="cerrarModal()">&times;</button>
+            </div>
+            <form action="/admin/pedidos/cambiar-estado" method="POST">
+                <input type="hidden" name="id_pedido" id="modal-id-pedido">
+                
+                <div class="form-group full-width">
+                    <label class="modal-radio-option">
+                        <input type="radio" name="nuevo_estado" value="pendiente" required>
+                        <span class="estado-badge pendiente">PENDIENTE</span>
+                        <small style="display: block; margin-left: 28px; color: #666;">Pedido recibido, en espera</small>
+                    </label>
+
+                    <label class="modal-radio-option">
+                        <input type="radio" name="nuevo_estado" value="confirmado" required>
+                        <span class="estado-badge confirmado">CONFIRMADO</span>
+                        <small style="display: block; margin-left: 28px; color: #666;">Pedido confirmado, preparando</small>
+                    </label>
+
+                    <label class="modal-radio-option">
+                        <input type="radio" name="nuevo_estado" value="enviado" required>
+                        <span class="estado-badge enviado">ENVIADO</span>
+                        <small style="display: block; margin-left: 28px; color: #666;">Pedido en camino</small>
+                    </label>
+
+                    <label class="modal-radio-option">
+                        <input type="radio" name="nuevo_estado" value="entregado" required>
+                        <span class="estado-badge entregado">ENTREGADO</span>
+                        <small style="display: block; margin-left: 28px; color: #666;">Pedido entregado</small>
+                    </label>
+
+                    <label class="modal-radio-option">
+                        <input type="radio" name="nuevo_estado" value="cancelado" required>
+                        <span class="estado-badge cancelado">CANCELADO</span>
+                        <small style="display: block; margin-left: 28px; color: #666;">Pedido cancelado</small>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Filtros
+        const filterBtns = document.querySelectorAll('.filtro-btn-pedido');
+        const pedidoItems = document.querySelectorAll('.pedido-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const estado = this.dataset.estado;
+                
+                filterBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                pedidoItems.forEach(item => {
+                    if (estado === 'todos' || item.dataset.estado === estado) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Toggle detalles
+        const btnsToggle = document.querySelectorAll('.btn-toggle-detalles');
+        btnsToggle.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const pedidoId = this.dataset.pedidoId;
+                const detalles = document.getElementById('detalles-' + pedidoId);
+                
+                if (detalles.classList.contains('show')) {
+                    detalles.classList.remove('show');
+                    this.innerHTML = '<i class="fas fa-eye"></i> Ver Detalles';
+                } else {
+                    detalles.classList.add('show');
+                    this.innerHTML = '<i class="fas fa-eye-slash"></i> Ocultar Detalles';
+                }
+            });
+        });
+
+        // Modal cambiar estado
+        const btnsEstado = document.querySelectorAll('.btn-cambiar-estado');
+        btnsEstado.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const idPedido = this.dataset.pedidoId;
+                const estadoActual = this.dataset.pedidoEstado;
+                abrirModal(idPedido, estadoActual);
+            });
+        });
+
+        function abrirModal(idPedido, estadoActual) {
+            document.getElementById('modal-id-pedido').value = idPedido;
+            document.getElementById('modal-estado').classList.add('active');
+            
+            const radios = document.querySelectorAll('input[name="nuevo_estado"]');
+            radios.forEach(radio => {
+                if (radio.value === estadoActual) {
+                    radio.checked = true;
+                }
+            });
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-estado').classList.remove('active');
+        }
+
+        // Cerrar con ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                cerrarModal();
+            }
+        });
+
+        // Cerrar al clic fuera
+        document.getElementById('modal-estado').addEventListener('click', function(e) {
+            if (e.target === this) {
+                cerrarModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGMsteel - Joyería de Acero</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <!-- Sección de Productos Destacados -->
+    <div class="container">
+        <div class="section-title">
+            <h2>Productos Destacados</h2>
+            <p>Descubre nuestra colección exclusiva</p>
+        </div>
+        
+        <div class="productos-grid">
+            <% if (productos.length === 0) { %>
+                <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+                    <i class="fas fa-gem" style="font-size: 4rem; color: #d4af37; margin-bottom: 20px; display: block;"></i>
+                    <h3>No hay productos destacados aún</h3>
+                    <p style="color: #666;">El administrador puede marcar productos como destacados desde el panel admin</p>
+                </div>
+            <% } else { %>
+                <% productos.forEach(function(producto) { %>
+                    <div class="producto-card">
+                        <img src="<%= producto.imagen_url || '/images/default-product.jpg' %>" 
+                             alt="<%= producto.nombre_producto %>" 
+                             class="producto-imagen"
+                             onerror="this.src='/images/default-product.jpg'">
+                        <div class="producto-info">
+                            <span class="badge badge-destacado">
+                                <i class="fas fa-star"></i> Destacado
+                            </span>
+                            <h3><%= producto.nombre_producto %></h3>
+                            <p class="producto-material"><%= producto.material || 'Acero Inoxidable' %></p>
+                            
+                            <% if (producto.precio_descuento) { %>
+                                <div class="producto-precio-descuento">
+                                    <span class="precio-original">GTQ <%= parseFloat(producto.precio).toFixed(2) %></span>
+                                    <p class="producto-precio">GTQ <%= parseFloat(producto.precio_descuento).toFixed(2) %></p>
+                                    <span class="badge-descuento">
+                                        <%= Math.round(((producto.precio - producto.precio_descuento) / producto.precio) * 100) %>% OFF
+                                    </span>
+                                </div>
+                            <% } else { %>
+                                <p class="producto-precio">GTQ <%= parseFloat(producto.precio).toFixed(2) %></p>
+                            <% } %>
+                            
+                            <% if (producto.stock_disponible <= 0) { %>
+                                <p style="color: #dc3545; font-weight: 700; margin: 10px 0;">
+                                    <i class="fas fa-exclamation-circle"></i> Agotado
+                                </p>
+                            <% } %>
+                            
+                            <div class="producto-acciones">
+                                <a href="/producto/<%= producto.id_producto %>" class="btn-ver-detalle">
+                                    <i class="fas fa-eye"></i> Ver Detalle
+                                </a>
+                                <% if (producto.stock_disponible > 0) { %>
+                                    <% if (typeof user !== 'undefined' && user) { %>
+                                        <form action="/carrito/agregar" method="POST" style="flex: 1;">
+                                            <input type="hidden" name="id_producto" value="<%= producto.id_producto %>">
+                                            <input type="hidden" name="cantidad" value="1">
+                                            <button type="submit" class="btn-agregar-carrito" style="width: 100%;">
+                                                <i class="fas fa-cart-plus"></i> Agregar
+                                            </button>
+                                        </form>
+                                    <% } else { %>
+                                        <a href="/login" class="btn-agregar-carrito">
+                                            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                                        </a>
+                                    <% } %>
+                                <% } else { %>
+                                    <button class="btn-agregar-carrito" disabled style="opacity: 0.5; cursor: not-allowed;">
+                                        <i class="fas fa-ban"></i> Agotado
+                                    </button>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } %>
+        </div>
+
+        <% if (productos.length > 0) { %>
+            <div style="text-align: center; margin-top: 50px;">
+                <a href="/catalogo" class="btn-hero">
+                    <i class="fas fa-gem"></i> Ver Todo el Catálogo
+                </a>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 MGMsteel - Joyería de Acero. Todos los derechos reservados.</p>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

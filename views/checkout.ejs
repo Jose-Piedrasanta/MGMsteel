@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGMsteel - Checkout</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/checkout.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <div class="checkout-container">
+        <h1 class="checkout-title">
+            <i class="fas fa-credit-card"></i> Finalizar Compra
+        </h1>
+
+        <!-- Mensajes -->
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <%= error %>
+            </div>
+        <% } %>
+
+        <div class="checkout-wrapper">
+            <!-- Formulario de Checkout -->
+            <div class="checkout-form-section">
+                <form action="/checkout/procesar" method="POST" id="checkout-form" enctype="multipart/form-data">
+                    
+                    <!-- Dirección de Envío -->
+                    <section class="checkout-section">
+                        <h2><i class="fas fa-map-marker-alt"></i> Dirección de Envío</h2>
+                        
+                        <% if (direcciones.length === 0) { %>
+                            <div class="no-direcciones-checkout">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>No tienes direcciones guardadas</p>
+                                <a href="/mis-direcciones" class="btn-agregar-direccion">
+                                    <i class="fas fa-plus"></i> Agregar Dirección
+                                </a>
+                            </div>
+                        <% } else { %>
+                            <div class="direcciones-list">
+                                <% direcciones.forEach(function(direccion, index) { %>
+                                    <label class="direccion-option">
+                                        <input type="radio" 
+                                               name="id_direccion" 
+                                               value="<%= direccion.id_direccion %>" 
+                                               <%= direccion.predeterminada || index === 0 ? 'checked' : '' %>
+                                               required>
+                                        <div class="direccion-card-checkout">
+                                            <% if (direccion.predeterminada) { %>
+                                                <span class="badge-predeterminada-small">
+                                                    <i class="fas fa-star"></i> Predeterminada
+                                                </span>
+                                            <% } %>
+                                            <h4><%= direccion.nombre_completo %></h4>
+                                            <p><i class="fas fa-phone"></i> <%= direccion.telefono %></p>
+                                            <p><i class="fas fa-map-marker-alt"></i> <%= direccion.direccion_linea1 %></p>
+                                            <p><%= direccion.municipio %>, <%= direccion.departamento %></p>
+                                        </div>
+                                    </label>
+                                <% }); %>
+                            </div>
+                            <a href="/mis-direcciones" class="btn-link">
+                                <i class="fas fa-plus"></i> Agregar nueva dirección
+                            </a>
+                        <% } %>
+                    </section>
+
+                    <!-- Método de Pago -->
+                    <section class="checkout-section">
+                        <h2><i class="fas fa-credit-card"></i> Método de Pago</h2>
+                        
+                        <div class="metodos-pago">
+                            <label class="metodo-option">
+                                <input type="radio" name="metodo_pago" value="transferencia" checked required id="radio-transferencia">
+                                <div class="metodo-card">
+                                    <i class="fas fa-university"></i>
+                                    <div>
+                                        <h4>Transferencia Bancaria</h4>
+                                        <p>Paga directamente a nuestra cuenta bancaria</p>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label class="metodo-option">
+                                <input type="radio" name="metodo_pago" value="efectivo" required id="radio-efectivo">
+                                <div class="metodo-card">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <div>
+                                        <h4>Pago Contra Entrega</h4>
+                                        <p>Paga en efectivo al recibir tu pedido</p>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label class="metodo-option">
+                                <input type="radio" name="metodo_pago" value="tarjeta" required id="radio-tarjeta">
+                                <div class="metodo-card">
+                                    <i class="fas fa-credit-card"></i>
+                                    <div>
+                                        <h4>Tarjeta de Crédito/Débito</h4>
+                                        <p>Visa, Mastercard, American Express</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </section>
+
+                    <!-- Notas Adicionales -->
+                    <section class="checkout-section">
+                        <h2><i class="fas fa-sticky-note"></i> Notas del Pedido (Opcional)</h2>
+                        <textarea name="notas" 
+                                  rows="4" 
+                                  placeholder="Instrucciones especiales para la entrega, referencias adicionales, etc."
+                                  class="textarea-notas"></textarea>
+                    </section>
+
+                    <!-- Términos y Condiciones -->
+                    <section class="checkout-section">
+                        <label class="checkbox-terminos">
+                            <input type="checkbox" name="aceptar_terminos" required id="check-terminos">
+                            <span>Acepto los <a href="#" target="_blank">términos y condiciones</a> y la <a href="#" target="_blank">política de privacidad</a></span>
+                        </label>
+                    </section>
+
+                    <button type="button" class="btn-finalizar-compra" id="btn-confirmar" <%= direcciones.length === 0 ? 'disabled' : '' %>>
+                        <i class="fas fa-check-circle"></i> Confirmar
+                    </button>
+                </form>
+            </div>
+
+            <!-- Resumen del Pedido -->
+            <div class="checkout-resumen">
+                <h2>Resumen del Pedido</h2>
+                
+                <div class="productos-resumen">
+                    <% carrito.forEach(function(item) { %>
+                        <div class="producto-resumen-item">
+                            <img src="<%= item.imagen_url || '/images/default-product.jpg' %>" 
+                                 alt="<%= item.nombre_producto %>"
+                                 onerror="this.src='/images/default-product.jpg'">
+                            <div class="producto-resumen-info">
+                                <h4><%= item.nombre_producto %></h4>
+                                <p>Cantidad: <%= item.cantidad %></p>
+                                <p class="precio-resumen">GTQ <%= (parseFloat(item.precio_unitario) * parseInt(item.cantidad)).toFixed(2) %></p>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+
+                <div class="resumen-divider"></div>
+
+                <div class="totales-resumen">
+                    <div class="total-item">
+                        <span>Subtotal:</span>
+                        <span>GTQ <%= subtotal.toFixed(2) %></span>
+                    </div>
+                    <div class="total-item">
+                        <span>Envío:</span>
+                        <span>
+                            <% if (envio === 0) { %>
+                                <span class="envio-gratis">GRATIS</span>
+                            <% } else { %>
+                                GTQ <%= envio.toFixed(2) %>
+                            <% } %>
+                        </span>
+                    </div>
+                    <div class="total-item-final">
+                        <span>Total:</span>
+                        <span>GTQ <%= total.toFixed(2) %></span>
+                    </div>
+                </div>
+
+                <div class="info-seguridad">
+                    <i class="fas fa-lock"></i>
+                    <p>Tu información está segura y protegida</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 MGMsteel - Joyería de Acero. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL DE TRANSFERENCIA BANCARIA -->
+    <div id="modal-transferencia" class="modal-transferencia">
+        <div class="modal-transferencia-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-university"></i> Transferencia Bancaria</h2>
+                <button type="button" class="btn-close-modal" onclick="cerrarModalTransferencia()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Datos Bancarios -->
+                <div class="datos-bancarios">
+                    <h3>Datos para Transferencia</h3>
+                    <div class="cuenta-detalles-modal">
+                        <div class="detalle-item-modal">
+                            <i class="fas fa-university"></i>
+                            <div>
+                                <span class="label-modal">Banco:</span>
+                                <span class="valor-modal">Banco Industrial</span>
+                            </div>
+                        </div>
+                        <div class="detalle-item-modal">
+                            <i class="fas fa-wallet"></i>
+                            <div>
+                                <span class="label-modal">Tipo de Cuenta:</span>
+                                <span class="valor-modal">Monetaria</span>
+                            </div>
+                        </div>
+                        <div class="detalle-item-modal highlight">
+                            <i class="fas fa-hashtag"></i>
+                            <div>
+                                <span class="label-modal">Número de Cuenta:</span>
+                                <span class="valor-modal cuenta-numero-modal">123-456789-0</span>
+                            </div>
+                            <button type="button" class="btn-copy" onclick="copiarCuenta()">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="detalle-item-modal">
+                            <i class="fas fa-user"></i>
+                            <div>
+                                <span class="label-modal">Titular:</span>
+                                <span class="valor-modal">MGMsteel Joyería S.A.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subir Comprobante -->
+                <div class="subir-comprobante-modal">
+                    <h3><i class="fas fa-cloud-upload-alt"></i> Comprobante de Pago *</h3>
+                    <p class="instruccion-modal">Sube el comprobante de tu transferencia para procesar tu pedido</p>
+                    
+                    <label for="comprobante-modal" class="upload-area" id="upload-area">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Haz clic o arrastra tu comprobante aquí</span>
+                        <small>JPG, PNG o PDF (Máximo 5MB)</small>
+                    </label>
+                    <input type="file" 
+                           id="comprobante-modal" 
+                           accept="image/*,.pdf"
+                           style="display: none;">
+                    
+                    <div id="preview-modal" class="preview-modal"></div>
+                </div>
+
+                <!-- Alerta de Advertencia -->
+                <div class="alert-warning-modal">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p><strong>Importante:</strong> Sin el comprobante de pago no podremos procesar tu pedido.</p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar-modal" onclick="cerrarModalTransferencia()">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button type="button" class="btn-confirmar-pedido-modal" id="btn-confirmar-pedido-final" disabled>
+                    <i class="fas fa-check-circle"></i> Confirmar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE TARJETA DE CRÉDITO/DÉBITO -->
+    <div id="modal-tarjeta-pago" class="modal-tarjeta-pago">
+        <div class="modal-tarjeta-pago-content">
+            <div class="modal-header-tarjeta">
+                <h2><i class="fas fa-credit-card"></i> Selecciona tu Tarjeta</h2>
+                <button type="button" class="btn-close-modal-tarjeta" onclick="cerrarModalTarjetaPago()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body-tarjeta">
+                <% if (typeof tarjetas !== 'undefined' && tarjetas && tarjetas.length > 0) { %>
+                    <!-- Lista de Tarjetas Guardadas -->
+                    <div class="tarjetas-guardadas">
+                        <h3>Tus Tarjetas Guardadas</h3>
+                        <div class="tarjetas-lista-pago">
+                            <% tarjetas.forEach(function(tarjeta, index) { %>
+                                <label class="tarjeta-opcion-pago">
+                                    <input type="radio" 
+                                           name="tarjeta_seleccionada" 
+                                           value="<%= tarjeta.id_tarjeta %>"
+                                           <%= tarjeta.predeterminada || index === 0 ? 'checked' : '' %>>
+                                    <div class="tarjeta-mini-card <%= tarjeta.tipo_tarjeta.toLowerCase() %>">
+                                        <div class="tarjeta-mini-header">
+                                            <% if (tarjeta.tipo_tarjeta.toLowerCase() === 'visa') { %>
+                                                <i class="fab fa-cc-visa"></i>
+                                            <% } else if (tarjeta.tipo_tarjeta.toLowerCase() === 'mastercard') { %>
+                                                <i class="fab fa-cc-mastercard"></i>
+                                            <% } else if (tarjeta.tipo_tarjeta.toLowerCase() === 'amex') { %>
+                                                <i class="fab fa-cc-amex"></i>
+                                            <% } else { %>
+                                                <i class="fas fa-credit-card"></i>
+                                            <% } %>
+                                            <span><%= tarjeta.tipo_tarjeta.toUpperCase() %></span>
+                                            <% if (tarjeta.predeterminada) { %>
+                                                <span class="badge-pred-mini">
+                                                    <i class="fas fa-star"></i>
+                                                </span>
+                                            <% } %>
+                                        </div>
+                                        <div class="tarjeta-mini-numero">
+                                            •••• •••• •••• <%= tarjeta.numero_tarjeta %>
+                                        </div>
+                                        <div class="tarjeta-mini-info">
+                                            <span><%= tarjeta.nombre_titular %></span>
+                                            <span><%= tarjeta.mes_expiracion %>/<%= tarjeta.año_expiracion %></span>
+                                        </div>
+                                    </div>
+                                </label>
+                            <% }); %>
+                        </div>
+                    </div>
+
+                    <div class="separador-o">
+                        <span>O</span>
+                    </div>
+                <% } %>
+
+                <!-- Opción para agregar nueva tarjeta -->
+                <div class="agregar-tarjeta-nueva">
+                    <a href="/mis-tarjetas" class="btn-agregar-tarjeta-link">
+                        <i class="fas fa-plus-circle"></i>
+                        <div>
+                            <strong>Agregar Nueva Tarjeta</strong>
+                            <p>Gestiona tus tarjetas guardadas</p>
+                        </div>
+                    </a>
+                </div>
+
+                <% if (typeof tarjetas === 'undefined' || !tarjetas || tarjetas.length === 0) { %>
+                    <!-- Sin Tarjetas -->
+                    <div class="sin-tarjetas-checkout">
+                        <i class="fas fa-credit-card"></i>
+                        <h3>No tienes tarjetas guardadas</h3>
+                        <p>Agrega una tarjeta para realizar pagos más rápido</p>
+                        <a href="/mis-tarjetas" class="btn-ir-tarjetas">
+                            <i class="fas fa-plus"></i> Agregar Mi Primera Tarjeta
+                        </a>
+                    </div>
+                <% } %>
+
+                <!-- CVV de Seguridad -->
+                <% if (typeof tarjetas !== 'undefined' && tarjetas && tarjetas.length > 0) { %>
+                    <div class="cvv-seguridad">
+                        <h3><i class="fas fa-lock"></i> Verificación de Seguridad</h3>
+                        <div class="cvv-input-group">
+                            <label for="cvv-pago">Código CVV de tu tarjeta *</label>
+                            <input type="text" 
+                                   id="cvv-pago" 
+                                   name="cvv_pago" 
+                                   placeholder="123"
+                                   maxlength="4"
+                                   pattern="[0-9]{3,4}"
+                                   required>
+                            <small><i class="fas fa-info-circle"></i> Los 3 o 4 dígitos en el reverso de tu tarjeta</small>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+            <% if (typeof tarjetas !== 'undefined' && tarjetas && tarjetas.length > 0) { %>
+                <div class="modal-footer-tarjeta">
+                    <button type="button" class="btn-cancelar-modal-tarjeta" onclick="cerrarModalTarjetaPago()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="button" class="btn-confirmar-pago-tarjeta" id="btn-confirmar-pago-tarjeta">
+                        <i class="fas fa-check-circle"></i> Confirmar Pago
+                    </button>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <script src="/js/checkout.js"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGM Steel - Mi Perfil</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/perfil.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <!-- Main Content -->
+    <div class="perfil-container">
+        <!-- Sidebar -->
+        <aside class="perfil-sidebar">
+            <div class="user-info-sidebar">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h3><%= user.nombre %> <%= user.apellido %></h3>
+                <p><%= user.email %></p>
+            </div>
+            <nav class="perfil-nav">
+                <a href="/perfil" class="active">
+                    <i class="fas fa-user-circle"></i> Mi Perfil
+                </a>
+                <a href="/mis-pedidos">
+                    <i class="fas fa-shopping-bag"></i> Mis Pedidos
+                </a>
+                <a href="/mis-direcciones">
+                    <i class="fas fa-map-marker-alt"></i> Mis Direcciones
+                </a>
+                <a href="/mis-tarjetas">
+                    <i class="fas fa-credit-card"></i> Mis Tarjetas
+                </a>
+                <a href="/logout" class="logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Section -->
+        <main class="perfil-main">
+            <div class="perfil-header">
+                <h1><i class="fas fa-user-circle"></i> Mi Perfil</h1>
+            </div>
+
+            <!-- Mensajes -->
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <%= success %>
+                </div>
+            <% } %>
+
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <!-- Información Personal -->
+            <section class="perfil-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-id-card"></i> Información Personal</h2>
+                    <button class="btn-edit-section" onclick="toggleEditMode('info-personal')">
+                        <i class="fas fa-edit"></i> Editar
+                    </button>
+                </div>
+                <form action="/perfil/editar" method="POST" id="form-info-personal">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label><i class="fas fa-user"></i> Nombre</label>
+                            <input type="text" name="nombre" value="<%= user.nombre %>" readonly>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="fas fa-user"></i> Apellido</label>
+                            <input type="text" name="apellido" value="<%= user.apellido %>" readonly>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="fas fa-envelope"></i> Email</label>
+                            <input type="email" name="email" value="<%= user.email %>" readonly>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="fas fa-phone"></i> Teléfono</label>
+                            <input type="tel" name="telefono" value="<%= user.telefono || 'No especificado' %>" readonly>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="fas fa-calendar"></i> Fecha de Registro</label>
+                            <input type="text" value="<%= new Date(user.fecha_registro).toLocaleDateString('es-GT') %>" readonly disabled>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="fas fa-shield-alt"></i> Rol</label>
+                            <input type="text" value="<%= user.rol === 'admin' ? 'Administrador' : 'Cliente' %>" readonly disabled>
+                        </div>
+                    </div>
+                    <div class="form-actions" style="display: none;">
+                        <button type="button" class="btn-cancel" onclick="cancelEdit('info-personal')">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Cambiar Contraseña -->
+            <section class="perfil-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-lock"></i> Cambiar Contraseña</h2>
+                    <button class="btn-edit-section" onclick="toggleEditMode('cambiar-password')">
+                        <i class="fas fa-edit"></i> Cambiar
+                    </button>
+                </div>
+                <form action="/perfil/cambiar-password" method="POST" id="form-cambiar-password">
+                    <div class="info-grid" style="display: none;">
+                        <div class="info-item full-width">
+                            <label><i class="fas fa-key"></i> Contraseña Actual</label>
+                            <input type="password" name="password_actual" placeholder="Ingresa tu contraseña actual" required>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="fas fa-lock"></i> Nueva Contraseña</label>
+                            <input type="password" name="password_nueva" placeholder="Mínimo 6 caracteres" required>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="fas fa-lock"></i> Confirmar Nueva Contraseña</label>
+                            <input type="password" name="password_confirmar" placeholder="Repite la contraseña" required>
+                        </div>
+                    </div>
+                    <div class="form-actions" style="display: none;">
+                        <button type="button" class="btn-cancel" onclick="cancelEdit('cambiar-password')">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-save"></i> Cambiar Contraseña
+                        </button>
+                    </div>
+                </form>
+                <p class="password-info">
+                    <i class="fas fa-info-circle"></i>
+                    Tu contraseña debe tener al menos 6 caracteres para mayor seguridad.
+                </p>
+            </section>
+
+            <!-- Accesos Rápidos -->
+            <section class="perfil-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-bolt"></i> Accesos Rápidos</h2>
+                </div>
+                <div class="quick-actions">
+                    <a href="/mis-pedidos" class="quick-action-card">
+                        <i class="fas fa-shopping-bag"></i>
+                        <h3>Mis Pedidos</h3>
+                        <p>Ver historial de compras</p>
+                    </a>
+                    <a href="/mis-direcciones" class="quick-action-card">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3>Mis Direcciones</h3>
+                        <p>Gestionar direcciones de envío</p>
+                    </a>
+                    <a href="/carrito" class="quick-action-card">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>Mi Carrito</h3>
+                        <p>Revisar carrito de compras</p>
+                    </a>
+                    <a href="/mis-tarjetas" class="quick-action-card">
+    <i class="fas fa-credit-card"></i>
+    <h3>Mis Tarjetas</h3>
+    <p>Gestionar métodos de pago</p>
+</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 MGM Steel - Joyería de Acero. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/js/perfil.js"></script>
+</body>
+</html>

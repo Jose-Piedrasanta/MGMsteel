@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGM Steel - Gestión de Usuarios</title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="/images/mgmsteel.jpg" alt="MGM Steel Logo">
+                <h2>Admin Panel</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="/admin/productos">
+                    <i class="fas fa-gem"></i> Productos
+                </a>
+                <a href="/admin/categorias">
+                    <i class="fas fa-tags"></i> Categorías
+                </a>
+                <a href="/admin/pedidos">
+                    <i class="fas fa-shopping-bag"></i> Pedidos
+                </a>
+                <a href="/admin/usuarios" class="active">
+                    <i class="fas fa-users"></i> Usuarios
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="btn-volver-sitio">
+                    <i class="fas fa-arrow-left"></i> Volver al Sitio
+                </a>
+                <a href="/logout" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1><i class="fas fa-users"></i> Gestión de Usuarios</h1>
+                <div class="user-info">
+                    <span>Bienvenido, <strong><%= user.nombre %></strong></span>
+                </div>
+            </header>
+
+            <!-- Alertas -->
+            <% if (success) { %>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <%= success %>
+                </div>
+            <% } %>
+            
+            <% if (error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <!-- Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card stat-usuarios">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Usuarios</h3>
+                        <p class="stat-number"><%= usuarios.length %></p>
+                        <small>Registrados en el sistema</small>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-ventas">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Activos</h3>
+                        <p class="stat-number"><%= usuarios.filter(u => u.activo).length %></p>
+                        <small>Usuarios activos</small>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-productos">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Administradores</h3>
+                        <p class="stat-number"><%= usuarios.filter(u => u.rol === 'admin').length %></p>
+                        <small>Con acceso admin</small>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-pedidos">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Clientes</h3>
+                        <p class="stat-number"><%= usuarios.filter(u => u.rol === 'cliente').length %></p>
+                        <small>Usuarios clientes</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de acciones -->
+            <div class="actions-bar">
+                <div style="display: flex; gap: 10px;">
+                    <button class="filtro-btn-usuario active" data-filtro="todos">
+                        <i class="fas fa-list"></i> Todos
+                    </button>
+                    <button class="filtro-btn-usuario" data-filtro="cliente">
+                        <i class="fas fa-user"></i> Clientes
+                    </button>
+                    <button class="filtro-btn-usuario" data-filtro="admin">
+                        <i class="fas fa-user-shield"></i> Admins
+                    </button>
+                    <button class="filtro-btn-usuario" data-filtro="activos">
+                        <i class="fas fa-check-circle"></i> Activos
+                    </button>
+                    <button class="filtro-btn-usuario" data-filtro="inactivos">
+                        <i class="fas fa-times-circle"></i> Inactivos
+                    </button>
+                </div>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="buscarUsuario" placeholder="Buscar usuario...">
+                </div>
+            </div>
+
+            <!-- Tabla de Usuarios -->
+            <div class="table-container">
+                <% if (usuarios.length === 0) { %>
+                    <div class="no-data">
+                        <i class="fas fa-users"></i>
+                        <h3>No hay usuarios registrados</h3>
+                        <p>Los usuarios aparecerán aquí una vez se registren</p>
+                    </div>
+                <% } else { %>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th>Pedidos</th>
+                                <th>Registro</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaUsuarios">
+                            <% usuarios.forEach(function(usuario) { %>
+                                <tr data-rol="<%= usuario.rol %>" 
+                                    data-activo="<%= usuario.activo %>"
+                                    data-id="<%= usuario.id_usuario %>">
+                                    <td><strong>#<%= usuario.id_usuario %></strong></td>
+                                    <td><%= usuario.nombre %> <%= usuario.apellido %></td>
+                                    <td><%= usuario.email %></td>
+                                    <td><%= usuario.telefono || 'N/A' %></td>
+                                    <td>
+                                        <% if (usuario.rol === 'admin') { %>
+                                            <span class="badge badge-success">
+                                                <i class="fas fa-user-shield"></i> Admin
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge badge-secondary">
+                                                <i class="fas fa-user"></i> Cliente
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (usuario.activo) { %>
+                                            <span class="badge badge-success">
+                                                <i class="fas fa-check-circle"></i> Activo
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge badge-danger">
+                                                <i class="fas fa-times-circle"></i> Inactivo
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-secondary">
+                                            <%= usuario.total_pedidos %> pedidos
+                                        </span>
+                                    </td>
+                                    <td><%= new Date(usuario.fecha_registro).toLocaleDateString('es-GT') %></td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-icon btn-edit" 
+                                                    data-id="<%= usuario.id_usuario %>"
+                                                    onclick="abrirModalEditar(this.dataset.id)">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            
+                                            <% if (usuario.id_usuario !== user.id) { %>
+                                                <% if (usuario.activo) { %>
+                                                    <button class="btn-icon btn-delete" 
+                                                            data-id="<%= usuario.id_usuario %>"
+                                                            data-nombre="<%= usuario.nombre %> <%= usuario.apellido %>"
+                                                            onclick="desactivarUsuario(this.dataset.id, this.dataset.nombre)">
+                                                        <i class="fas fa-ban"></i>
+                                                    </button>
+                                                <% } else { %>
+                                                    <button class="btn-icon btn-edit" 
+                                                            data-id="<%= usuario.id_usuario %>"
+                                                            data-nombre="<%= usuario.nombre %> <%= usuario.apellido %>"
+                                                            onclick="activarUsuario(this.dataset.id, this.dataset.nombre)">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                <% } %>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                <% } %>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Editar Usuario -->
+    <div class="modal" id="modalEditar">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-edit"></i> Editar Usuario</h2>
+                <button class="btn-close-modal" onclick="cerrarModal('modalEditar')">&times;</button>
+            </div>
+            
+            <form action="/admin/usuarios/editar" method="POST">
+                <input type="hidden" id="edit_id_usuario" name="id_usuario">
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit_nombre">Nombre *</label>
+                        <input type="text" id="edit_nombre" name="nombre" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_apellido">Apellido *</label>
+                        <input type="text" id="edit_apellido" name="apellido" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_email">Email *</label>
+                        <input type="email" id="edit_email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_telefono">Teléfono</label>
+                        <input type="tel" id="edit_telefono" name="telefono">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_rol">Rol *</label>
+                        <select id="edit_rol" name="rol" required>
+                            <option value="cliente">Cliente</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modalEditar')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Actualizar Usuario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Desactivar -->
+    <div class="modal" id="modalDesactivar">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-ban"></i> Desactivar Usuario</h2>
+                <button class="btn-close-modal" onclick="cerrarModal('modalDesactivar')">&times;</button>
+            </div>
+            
+            <form id="formDesactivar" method="POST">
+                <p style="padding: 20px; text-align: center; font-size: 1.1rem;">
+                    ¿Estás seguro de que deseas desactivar al usuario <strong id="nombreUsuarioDesactivar"></strong>?
+                </p>
+                <p style="padding: 0 20px 20px; text-align: center; color: #666;">
+                    <i class="fas fa-info-circle"></i> El usuario no podrá iniciar sesión hasta que sea reactivado.
+                </p>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modalDesactivar')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary" style="background: #dc3545;">
+                        <i class="fas fa-ban"></i> Desactivar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Activar -->
+    <div class="modal" id="modalActivar">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-check"></i> Activar Usuario</h2>
+                <button class="btn-close-modal" onclick="cerrarModal('modalActivar')">&times;</button>
+            </div>
+            
+            <form id="formActivar" method="POST">
+                <p style="padding: 20px; text-align: center; font-size: 1.1rem;">
+                    ¿Deseas reactivar al usuario <strong id="nombreUsuarioActivar"></strong>?
+                </p>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modalActivar')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary" style="background: #4caf50;">
+                        <i class="fas fa-check"></i> Activar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .filtro-btn-usuario {
+            padding: 10px 20px;
+            background: white;
+            color: #2c2c2c;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: Georgia, serif;
+            font-weight: 600;
+        }
+
+        .filtro-btn-usuario:hover,
+        .filtro-btn-usuario.active {
+            background: linear-gradient(135deg, #d4af37, #ffd700);
+            border-color: #d4af37;
+            color: #2c2c2c;
+        }
+    </style>
+
+    <script>
+        // Funciones para modales
+        async function abrirModalEditar(id) {
+            try {
+                const response = await fetch(`/admin/usuarios/obtener/${id}`);
+                const usuario = await response.json();
+                
+                document.getElementById('edit_id_usuario').value = usuario.id_usuario;
+                document.getElementById('edit_nombre').value = usuario.nombre;
+                document.getElementById('edit_apellido').value = usuario.apellido;
+                document.getElementById('edit_email').value = usuario.email;
+                document.getElementById('edit_telefono').value = usuario.telefono || '';
+                document.getElementById('edit_rol').value = usuario.rol;
+                
+                document.getElementById('modalEditar').classList.add('active');
+            } catch (error) {
+                console.error('Error al cargar usuario:', error);
+                alert('Error al cargar los datos del usuario');
+            }
+        }
+
+        function desactivarUsuario(id, nombre) {
+            document.getElementById('nombreUsuarioDesactivar').textContent = nombre;
+            document.getElementById('formDesactivar').action = `/admin/usuarios/desactivar/${id}`;
+            document.getElementById('modalDesactivar').classList.add('active');
+        }
+
+        function activarUsuario(id, nombre) {
+            document.getElementById('nombreUsuarioActivar').textContent = nombre;
+            document.getElementById('formActivar').action = `/admin/usuarios/activar/${id}`;
+            document.getElementById('modalActivar').classList.add('active');
+        }
+
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+
+        // Filtros
+        const filterBtns = document.querySelectorAll('.filtro-btn-usuario');
+        const usuariosRows = document.querySelectorAll('#tablaUsuarios tr');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const filtro = this.dataset.filtro;
+                
+                filterBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                usuariosRows.forEach(row => {
+                    const rol = row.dataset.rol;
+                    const activo = row.dataset.activo === 'true';
+                    
+                    let mostrar = false;
+                    
+                    if (filtro === 'todos') {
+                        mostrar = true;
+                    } else if (filtro === 'activos') {
+                        mostrar = activo;
+                    } else if (filtro === 'inactivos') {
+                        mostrar = !activo;
+                    } else {
+                        mostrar = rol === filtro;
+                    }
+                    
+                    row.style.display = mostrar ? '' : 'none';
+                });
+            });
+        });
+
+        // Búsqueda en tiempo real
+        document.getElementById('buscarUsuario').addEventListener('keyup', function() {
+            const searchValue = this.value.toLowerCase();
+            
+            usuariosRows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchValue)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGMsteel - Mi Carrito</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/carrito.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <h1><i class="fas fa-shopping-cart"></i> Mi Carrito de Compras</h1>
+
+            <!-- Mensajes -->
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <%= success %>
+                </div>
+            <% } %>
+
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <% if (carrito.length === 0) { %>
+                <!-- Carrito Vacío -->
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h2>Tu carrito está vacío</h2>
+                    <p>Agrega productos de nuestro catálogo para empezar a comprar</p>
+                    <a href="/catalogo" class="btn-catalogo">
+                        <i class="fas fa-gem"></i> Ver Catálogo
+                    </a>
+                </div>
+            <% } else { %>
+                <!-- Carrito con productos -->
+                <div class="carrito-wrapper">
+                    <!-- Lista de productos -->
+                    <div class="carrito-productos">
+                        <% carrito.forEach(item => { %>
+                            <div class="producto-item" data-id="<%= item.id_carrito %>">
+                                <div class="producto-imagen">
+                                    <img src="<%= item.imagen_url || '/images/default-product.jpg' %>" 
+                                         alt="<%= item.nombre_producto %>"
+                                         onerror="this.src='/images/default-product.jpg'">
+                                </div>
+                                <div class="producto-info">
+                                    <h3><%= item.nombre_producto %></h3>
+                                    <p class="producto-descripcion"><%= item.descripcion_corta || 'Joyería de alta calidad' %></p>
+                                    <p class="producto-material"><i class="fas fa-gem"></i> <%= item.material %></p>
+                                </div>
+                                <div class="producto-precio">
+                                    <p class="precio">GTQ <%= parseFloat(item.precio_unitario).toFixed(2) %></p>
+                                </div>
+                                <div class="producto-cantidad">
+    <form action="/carrito/actualizar" method="POST" class="cantidad-form">
+        <input type="hidden" name="id_carrito" value="<%= item.id_carrito %>">
+        <button type="button" class="btn-cantidad btn-menos" data-id="<%= item.id_carrito %>">
+            <i class="fas fa-minus"></i>
+        </button>
+        <input type="number" 
+               name="cantidad" 
+               value="<%= item.cantidad %>" 
+               min="1" 
+               max="99" 
+               class="input-cantidad" 
+               data-id="<%= item.id_carrito %>"
+               readonly>
+        <button type="button" class="btn-cantidad btn-mas" data-id="<%= item.id_carrito %>">
+            <i class="fas fa-plus"></i>
+        </button>
+    </form>
+</div>
+                                <div class="producto-subtotal">
+                                    <p class="subtotal">GTQ <%= (parseFloat(item.precio_unitario) * parseInt(item.cantidad)).toFixed(2) %></p>
+                                </div>
+                                <div class="producto-eliminar">
+                                    <form action="/carrito/eliminar/<%= item.id_carrito %>" method="POST">
+                                        <button type="submit" class="btn-eliminar" title="Eliminar producto">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+
+                    <!-- Resumen del pedido -->
+                    <div class="carrito-resumen">
+                        <h2>Resumen del Pedido</h2>
+                        
+                        <div class="resumen-item">
+                            <span>Subtotal:</span>
+                            <span class="valor">GTQ <%= subtotal.toFixed(2) %></span>
+                        </div>
+                        
+                        <div class="resumen-item">
+                            <span>Envío:</span>
+                            <span class="valor">
+                                <% if (subtotal >= 500) { %>
+                                    <span class="envio-gratis">GRATIS</span>
+                                <% } else { %>
+                                    GTQ <%= envio.toFixed(2) %>
+                                <% } %>
+                            </span>
+                        </div>
+                        
+                        <% if (subtotal < 500 && subtotal > 0) { %>
+                            <div class="envio-info">
+                                <i class="fas fa-info-circle"></i>
+                                Te faltan GTQ <%= (500 - subtotal).toFixed(2) %> para envío gratis
+                            </div>
+                        <% } %>
+                        
+                        <div class="resumen-divider"></div>
+                        
+                        <div class="resumen-total">
+                            <span>Total:</span>
+                            <span class="total">GTQ <%= total.toFixed(2) %></span>
+                        </div>
+
+                        <a href="/checkout" class="btn-checkout">
+                            <i class="fas fa-credit-card"></i> Proceder al Pago
+                        </a>
+
+                        <a href="/catalogo" class="btn-continuar">
+                            <i class="fas fa-arrow-left"></i> Seguir Comprando
+                        </a>
+
+                        <form action="/carrito/vaciar" method="POST" style="margin-top: 15px;">
+                            <button type="submit" class="btn-vaciar" onclick="return confirm('¿Estás seguro de que deseas vaciar el carrito?')">
+                                <i class="fas fa-trash-alt"></i> Vaciar Carrito
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 MGMsteel. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/js/producto-carrito.js"></script>
+</body>
+</html>
